@@ -204,7 +204,7 @@ export function Practice({ items, t, onLoad }: { items: string[]; t: UIText; onL
       <h3 id="practice-title">{t.practiceTitle}</h3>
       <ol>
         {items.map((p) => (
-          <li key={p}>
+          <li key={p} data-problem={p}>
             <Tex tex={lineTex(p, 'or') ?? p} />
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => onLoad(p)}>
               {t.load}

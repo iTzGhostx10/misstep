@@ -10,7 +10,7 @@ You type an equation and your steps, one per line, the way you would on paper. M
 
 1. **Locates the first step that changes the solution.** Every correct algebraic step keeps the same solution set, so Misstep solves each line and finds the first one where the set changes.
 2. **Names the misconception.** It compares the faulty step against a library of 15 well-documented algebra misconceptions ("mal-rules"), such as distributing a minus sign to the first term only, moving a term across without changing its sign, or squaring a sum term by term.
-3. **Explains it with the student's own numbers.** It gives a concrete counterexample ("try x = 4: −(2x − 5) = −3, but your version gives −2x − 5 = −13"), the rule, and a Socratic question. It does not just hand over the answer.
+3. **Explains it with the student's own numbers.** It gives a concrete counterexample ("try x = 2: −(2x − 5) = 1, but your version gives −2x − 5 = −9"), the rule, and a Socratic question. It does not just hand over the answer.
 4. **Generates targeted practice** for that specific misconception and keeps a private log of the student's recurring patterns, which can be exported as CSV for a teacher.
 
 It also has an optional **on-device AI tutor** for follow-up questions in the student's own words (see [Responsible AI](#responsible-ai)).

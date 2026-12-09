@@ -782,10 +782,10 @@
  {
   "source": "generated",
   "variant": "after-correct-step",
-  "problem": "4x - 7 = 1x + 8",
+  "problem": "4x - 7 = x + 8",
   "steps": [
-   "1x + 8 = 4x - 7",
-   "1 x = 4 x - 7 + 8",
+   "x + 8 = 4x - 7",
+   "x = 4 x - 7 + 8",
    "x = -1/3"
   ],
   "expectedLine": 1,
@@ -956,9 +956,9 @@
  {
   "source": "generated",
   "variant": "literal",
-  "problem": "8x + 9 = 1x - 33",
+  "problem": "8x + 9 = x - 33",
   "steps": [
-   "8 x + 9 + 1 x = -33",
+   "8 x + 9 + x = -33",
    "x = -4.666666667"
   ],
   "expectedLine": 0,
@@ -5539,7 +5539,7 @@
  {
   "source": "correct",
   "variant": "correct",
-  "problem": "4x + 5 = 1x - 10",
+  "problem": "4x + 5 = x - 10",
   "steps": [
    "4 * x + 5 = x - 10",
    "x = -5"

@@ -71,7 +71,7 @@ const generators: Record<RuleId, Gen[]> = {
       const a = int(r, 4, 9)
       const c = int(r, 1, 3)
       const b = nz(r, -9, 9)
-      return `${a}x ${plus(b)} = ${c}x ${plus((a - c) * s + b)}`
+      return `${a}x ${plus(b)} = ${coef(c)}x ${plus((a - c) * s + b)}`
     },
   ],
   'inverse-operation': [

@@ -8,6 +8,7 @@ import { EXAMPLES, practiceFor } from './engine/practice'
 import { DiagnosisCard, Practice, TraceTable } from './components/Feedback'
 import { Tex } from './components/Tex'
 import { Tutor } from './components/Tutor'
+import { ClassView } from './components/ClassView'
 import { loadTutor } from './ai/tutor'
 import { lineTex, setTex } from './lib/format'
 import { appendLog, clearLog, decodeShare, encodeShare, readLog, toCsv, type LogEntry } from './lib/storage'
@@ -383,6 +384,8 @@ export default function App() {
               </>
             )}
           </details>
+
+          <ClassView lang={lang} />
 
           <div className="actions actions--start">
             <button type="button" className="btn btn--ghost btn--sm" onClick={share}>

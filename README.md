@@ -12,6 +12,7 @@ You type an equation and your steps, one per line, the way you would on paper. M
 2. **Names the misconception.** It compares the faulty step against a library of 15 well-documented algebra misconceptions ("mal-rules"), such as distributing a minus sign to the first term only, moving a term across without changing its sign, or squaring a sum term by term.
 3. **Explains it with the student's own numbers.** It gives a concrete counterexample ("try x = 2: −(2x − 5) = 1, but your version gives −2x − 5 = −9"), the rule, and a Socratic question. It does not just hand over the answer.
 4. **Generates targeted practice** for that specific misconception and keeps a private log of the student's recurring patterns, which can be exported as CSV for a teacher.
+5. **Gives teachers a class view.** The teacher loads the CSV logs that students export, and Misstep ranks the misconceptions by how many students show them. For the top three it suggests a mini-lesson and warm-up problems for the next class. Everything stays in the teacher's browser.
 
 It also has an optional **on-device AI tutor** for follow-up questions in the student's own words (see [Responsible AI](#responsible-ai)).
 
@@ -91,7 +92,7 @@ The generated set uses the same mal-rule library that the diagnoser uses, so it 
 The full study design is in [docs/PILOT.md](docs/PILOT.md).
 
 1. **Classroom pilot.** Two groups of the same course practise the same linear-equation set for two weeks, one with answer-only checking and one with Misstep. Compare pre and post scores on a misconception-targeted test, and the recurrence of the same misconception, which Misstep's log already records.
-2. **Teacher view.** Aggregate the exported CSV logs of a class into a heat map of misconceptions, to plan the next lesson.
+2. **Teacher view across sessions.** The class view already aggregates exported logs. Next is tracking each misconception over weeks, to see whether the mini-lessons work.
 3. **More algebra.** Inequalities (the sign flip when multiplying by a negative), systems of equations, and radical equations with extraneous roots.
 4. **Handwriting input**, using on-device OCR for photos of paper work.
 

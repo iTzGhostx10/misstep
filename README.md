@@ -2,7 +2,7 @@
 
 **Find the exact step where an algebra solution goes wrong, and the misconception behind it.**
 
-Live app: https://itzghostx10.github.io/misstep/ · Evaluation: [docs/EVALUATION.md](docs/EVALUATION.md)
+Live app: https://itzghostx10.github.io/misstep/ · Demo video: [v1.0.0 release](https://github.com/iTzGhostx10/misstep/releases/tag/v1.0.0) · Evaluation: [docs/EVALUATION.md](docs/EVALUATION.md) · Pilot plan: [docs/PILOT.md](docs/PILOT.md)
 
 Most maths checkers look only at the final answer: *right* or *wrong*. But when a student writes five lines and the answer is wrong, the useful question is **which line broke, and why**. A teacher can answer that for one student. Misstep answers it for every student, instantly and privately.
 
@@ -66,6 +66,8 @@ The generated set uses the same mal-rule library that the diagnoser uses, so it 
 **What this does not show:** whether students learn more. That needs a classroom study. The planned pilot is described below.
 
 ## Roadmap and evaluation plan
+
+The full study design is in [docs/PILOT.md](docs/PILOT.md).
 
 1. **Classroom pilot.** Two groups of the same course practise the same linear-equation set for two weeks, one with answer-only checking and one with Misstep. Compare pre and post scores on a misconception-targeted test, and the recurrence of the same misconception, which Misstep's log already records.
 2. **Teacher view.** Aggregate the exported CSV logs of a class into a heat map of misconceptions, to plan the next lesson.

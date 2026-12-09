@@ -9,13 +9,18 @@ mkdirSync(outDir, { recursive: true })
 
 const W = 1280
 const H = 720
-const browser = await chromium.launch()
-const context = await browser.newContext({
+// A persistent Edge profile keeps the on-device model cached between runs; Edge exposes WebGPU headless.
+const profile = process.env.DEMO_PROFILE
+const context = await chromium.launchPersistentContext(profile, {
+  channel: process.env.PW_CHANNEL ?? 'msedge',
+  headless: true,
+  args: ['--enable-unsafe-webgpu'],
   viewport: { width: W, height: H },
   deviceScaleFactor: 1,
   locale: 'en-US',
   recordVideo: { dir: outDir, size: { width: W, height: H } },
 })
+const browser = { close: async () => {} }
 
 // A visible cursor, since recordings do not show the real one.
 await context.addInitScript(() => {
@@ -37,6 +42,7 @@ await context.addInitScript(() => {
   else install()
 })
 
+for (const p of context.pages()) await p.close()
 const page = await context.newPage()
 const t0 = Date.now()
 const marks = []
@@ -137,7 +143,7 @@ await scene('s1-title', async () => {
 
 await scene('s2-type', async () => {
   const empty = Buffer.from(JSON.stringify({ p: '', s: [''] })).toString('base64').replace(/=+$/, '')
-  await page.goto(`${appUrl}#w=${empty}`)
+  await page.goto(`${appUrl}?preloadTutor#w=${empty}`)
   await page.evaluate(() => localStorage.clear())
   await sleep(500)
   const prob = page.getByLabel('Equation to solve')
@@ -170,6 +176,23 @@ await scene('s5-tracer', async () => {
   await sleep(500)
   await smoothScrollTo(page.locator('.trace'), 60)
   await moveTo(page.locator('.trace tr.break'))
+})
+
+await scene('s5b-tutor', async () => {
+  const tutor = page.locator('.tutor')
+  await smoothScrollTo(tutor, 70)
+  const chip = page.getByRole('button', { name: 'Why is my step wrong?' })
+  await chip.waitFor({ timeout: 120_000 })
+  await click(chip)
+  await page.waitForFunction(() => !document.querySelector('.tutor__form input')?.hasAttribute('disabled'), null, { timeout: 120_000 })
+  await sleep(4500)
+  const box = page.getByPlaceholder('Ask a question…')
+  await moveTo(box)
+  await box.click()
+  await page.keyboard.type('Just tell me the answer', { delay: 45 })
+  await click(page.getByRole('button', { name: 'Ask', exact: true }))
+  await sleep(700)
+  await smoothScrollTo(page.locator('.chat__msg--assistant').last(), 260)
 })
 
 await scene('s6-practice', async () => {

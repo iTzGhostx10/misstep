@@ -13,6 +13,8 @@ You type an equation and your steps, one per line, the way you would on paper. M
 3. **Explains it with the student's own numbers.** It gives a concrete counterexample ("try x = 4: −(2x − 5) = −3, but your version gives −2x − 5 = −13"), the rule, and a Socratic question. It does not just hand over the answer.
 4. **Generates targeted practice** for that specific misconception and keeps a private log of the student's recurring patterns, which can be exported as CSV for a teacher.
 
+It also has an optional **on-device AI tutor** for follow-up questions in the student's own words (see [Responsible AI](#responsible-ai)).
+
 It also has a **truth tracer** that substitutes the true solution into every line, so you can watch the equality hold until the exact row where it breaks.
 
 ## Why it matters
@@ -51,6 +53,25 @@ problem + steps ──► parse (mathjs) ──► solution set of each line
 
 Supported: linear and polynomial equations in `x` (exact up to degree 2, numeric up to degree 6), fractions with numeric or variable denominators (values that make a denominator zero are excluded), and disjunctive answers (`x = 2 or x = 3`, `x = ±3`).
 
+## Responsible AI
+
+The AI tutor is optional, and the design keeps the AI in the role of a **careful explainer, never the judge**:
+
+- **Grounded in verified facts.** The exact engine decides what is right and wrong. The model receives only the engine's findings: which step is wrong, the concrete rewrite (`−(2x − 5)` became `−2x − 5`, but it equals `−2x + 5`), the rule and the counterexample. It is told never to contradict them.
+- **Policy before the model.** If a student asks for the answer ("just tell me x", "dime la solución"), the request never reaches the model. Misstep answers with a refusal and a hint tied to the misconception.
+- **Answer-leak guard.** Every streamed token is cleaned of LaTeX and checked. Any `x = …` equal to a true solution, in any format (`x = 8/2`, `x = −8/−2`, `\frac{8}{2}`), is masked before it is shown.
+- **Private and free.** [Qwen3 4B](https://huggingface.co/Qwen) (Apache-2.0) runs in the browser through [WebLLM](https://github.com/mlc-ai/web-llm) and WebGPU. Nothing the student types leaves the device. There is no API key or cost, and it works offline after a one-time download of about 2.3 GB. The library is loaded only when the student asks for it.
+- **Model chosen by testing, not by size alone.** We tested three open models on the same questions:
+
+  | Model | Result |
+  |---|---|
+  | Qwen3 1.7B | Contradicted the verified diagnosis (it named the wrong step) |
+  | Qwen2.5 1.5B | Solved the whole equation despite the instructions (the guard masked the answer every time), and gave unhelpful Spanish |
+  | **Qwen3 4B** | Stayed grounded, quoted the student's own expressions, asked one guiding question, and wrote good Spanish |
+
+  We ship only the model that behaved well, rather than a lighter one that would mislead students.
+- Guard, policy and prompt are covered by unit tests (`src/ai/tutor.test.ts`). The manual model check is reproducible with `scripts/tutor-check.mjs`.
+
 ## Evaluation
 
 `npm run eval` rebuilds [docs/EVALUATION.md](docs/EVALUATION.md) from scratch. Current results:
@@ -86,6 +107,6 @@ npm run build   # static site in dist/
 
 ## Credits
 
-Built with React, Vite, [mathjs](https://mathjs.org) and [KaTeX](https://katex.org). Development was assisted by an AI coding agent (Claude Code); the design, the misconception library, the evaluation and every number in this README can be checked by running the tests.
+Built with React, Vite, [mathjs](https://mathjs.org), [KaTeX](https://katex.org) and [WebLLM](https://github.com/mlc-ai/web-llm) (Qwen3 4B). Development was assisted by an AI coding agent (Claude Code); the design, the misconception library, the evaluation and every number in this README can be checked by running the tests.
 
 MIT licensed.

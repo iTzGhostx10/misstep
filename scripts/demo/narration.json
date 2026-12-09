@@ -2,15 +2,49 @@
   "voice": "en-US-AvaNeural",
   "rate": "+4%",
   "scenes": [
-    { "id": "s1-title", "text": "This is Misstep. When a student gets an algebra problem wrong, most tools only say: wrong answer. Misstep finds the exact step where it went wrong, and the idea behind the mistake." },
-    { "id": "s2-type", "text": "Here is a very common kind of mistake. Seven, minus the bracket two x minus five, equals four. The student writes their steps the way they would on paper." },
-    { "id": "s3-check", "text": "One click. Misstep solves every line, and finds the first step that changes the solution: step one. Then it names the misconception. The minus sign was not shared out. It only changed the first term." },
-    { "id": "s4-explain", "text": "It explains with the student's own expression. Try x equals four: the original gives minus three, but the student's version gives minus thirteen. Then the rule, and a question to think about, instead of the answer." },
-    { "id": "s5-tracer", "text": "The truth tracer plugs the real solution into every line, so you can watch the equality hold, and then break, exactly at step one." },
-    { "id": "s6-practice", "text": "Practise this idea generates new problems that target the same misconception. Let's solve one correctly. And every step is confirmed." },
-    { "id": "s7-middle", "text": "Mistakes in the middle of longer work are found too. Here the first step is right, and step two moves a term across without changing its sign. Later lines are marked as following from the mistake." },
-    { "id": "s8-access", "text": "It works in English and Spanish, has a larger text mode, can read explanations aloud, and is fully usable from the keyboard. Everything runs in the browser: no account, no data collected, and it works offline." },
-    { "id": "s9-eval", "text": "Does it work? On forty-three hand-written mistakes, it found the right step every time, and named the right misconception in ninety-eight percent of cases, with zero false alarms on sixty correct solutions. The evaluation is open, and reproducible." },
-    { "id": "s10-close", "text": "Misstep. Find the step where it went wrong. Free and open source, at the link below." }
+    {
+      "id": "s1-title",
+      "text": "This is Misstep. When a student gets an algebra problem wrong, most tools only say: wrong answer. Misstep finds the exact step where it went wrong, and the idea behind the mistake."
+    },
+    {
+      "id": "s2-type",
+      "text": "Here is a very common kind of mistake. Seven, minus the bracket two x minus five, equals four. The student writes their steps the way they would on paper."
+    },
+    {
+      "id": "s3-check",
+      "text": "One click. Misstep solves every line, and finds the first step that changes the solution: step one. Then it names the misconception. The minus sign was not shared out. It only changed the first term."
+    },
+    {
+      "id": "s4-explain",
+      "text": "It explains with the student's own expression. Try x equals two: the original gives one, but the student's version gives minus nine. Then the rule, and a question to think about, instead of the answer."
+    },
+    {
+      "id": "s5-tracer",
+      "text": "The truth tracer plugs the real solution into every line, so you can watch the equality hold, and then break, exactly at step one."
+    },
+    {
+      "id": "s5b-tutor",
+      "text": "Students can also ask an optional AI tutor. An open model runs entirely on their own device, grounded in Misstep's verified diagnosis, so it explains the real mistake and asks a guiding question. And if a student asks for the answer, Misstep's policy layer refuses, and gives a hint instead."
+    },
+    {
+      "id": "s6-practice",
+      "text": "Practise this idea generates new problems that target the same misconception. Let's solve one correctly. And every step is confirmed."
+    },
+    {
+      "id": "s7-middle",
+      "text": "Mistakes in the middle of longer work are found too. Here the first step is right, and step two moves a term across without changing its sign. Later lines are marked as following from the mistake."
+    },
+    {
+      "id": "s8-access",
+      "text": "It works in English and Spanish, has a larger text mode, can read explanations aloud, and is fully usable from the keyboard. Everything runs in the browser: no account, no data collected, and it works offline."
+    },
+    {
+      "id": "s9-eval",
+      "text": "Does it work? On forty-three hand-written mistakes, it found the right step every time, and named the right misconception in ninety-eight percent of cases, with zero false alarms on sixty correct solutions. The evaluation is open, and reproducible."
+    },
+    {
+      "id": "s10-close",
+      "text": "Misstep. Find the step where it went wrong. Free and open source, at the link below."
+    }
   ]
 }

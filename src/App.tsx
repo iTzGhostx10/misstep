@@ -7,10 +7,17 @@ import type { RuleId } from './engine/malrules'
 import { EXAMPLES, practiceFor } from './engine/practice'
 import { DiagnosisCard, Practice, TraceTable } from './components/Feedback'
 import { Tex } from './components/Tex'
+import { Tutor } from './components/Tutor'
+import { loadTutor } from './ai/tutor'
 import { lineTex, setTex } from './lib/format'
 import { appendLog, clearLog, decodeShare, encodeShare, readLog, toCsv, type LogEntry } from './lib/storage'
 
 const initialLang: Lang = navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en'
+
+// `?preloadTutor` starts loading the on-device model immediately (used for demos and classrooms).
+if (new URLSearchParams(window.location.search).has('preloadTutor')) {
+  loadTutor(() => {}).catch(() => {})
+}
 
 function useInitialWork() {
   const shared = decodeShare(window.location.hash)
@@ -315,6 +322,8 @@ export default function App() {
                     onPractice={() => setPractice(practiceFor(errLine.diagnosis!.rule, 3))}
                   />
                 )}
+
+                <Tutor report={report} steps={steps} lang={lang} />
 
                 {practice && (
                   <Practice

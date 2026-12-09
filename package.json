@@ -12,6 +12,7 @@
     "eval": "vitest run src/eval"
   },
   "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
     "katex": "^0.19.1",
     "mathjs": "^15.3.0",
     "react": "^19.3.1",

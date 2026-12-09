@@ -107,8 +107,9 @@ function hasSquaredUnknownOnly(e: Equation): boolean {
   })
 }
 
-function findCounterexample(before: MathNode, after: MathNode, prefer: number[]): Diagnosis['counterexample'] {
-  const tries = [...prefer.filter((v) => Number.isInteger(v) && Math.abs(v) <= 12), 2, 3, 1, 4, 5, -1, -2, 10]
+/** Find a small x where the two expressions differ, avoiding the real solutions so the answer is not hinted. */
+function findCounterexample(before: MathNode, after: MathNode, avoid: number[]): Diagnosis['counterexample'] {
+  const tries = [2, 3, 1, 4, 5, -1, -2, 10, 6, 7].filter((v) => !avoid.some((r) => close(r, v)))
   for (const x of tries) {
     try {
       const b = evalNode(before, x)

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="only light">
+    <title>Misstep for agents: an open agentic algebra tutor</title>
+    <meta name="description" content="Misstep's exact algebra step checker as an open agentic website: a Socratic tutor that runs in your browser, and tools other agent websites can call.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+    <link rel="stylesheet" href="assistant.css">
+    <link rel="stylesheet" href="page.css">
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="../">Misstep</a>
+      <span class="tag">for agents</span>
+      <nav><a href="../">Main app</a> · <a href="https://github.com/iTzGhostx10/misstep">Code</a> · <a href="./agent-manifest.json">Manifest</a></nav>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>Find the step where the algebra goes wrong, with agents that can't give away the answer.</h1>
+        <p>Misstep's exact engine solves every line of a student's working and finds the first step that changes the solutions, then names the misconception behind it. On this page it is an <strong>open agentic website</strong>:</p>
+        <ul>
+          <li>A <strong>Socratic tutor</strong> (two agents) runs in your browser on the LLM you choose, and uses Misstep's engine as its tools.</li>
+          <li><strong>Other agent websites</strong>, such as a homework platform, a course site or a tutoring agent, can run this network and use the same answer-safe tools: <code>check_work</code>, <code>explain_misconception</code> and <code>practice_problems</code>.</li>
+          <li>The tools never return the solution. The engine decides what is wrong, and the model only explains it.</li>
+        </ul>
+      </section>
+
+      <section class="work" aria-labelledby="work-heading">
+        <h2 id="work-heading">Check work yourself</h2>
+        <form id="work">
+          <label for="problem">Equation or inequality</label>
+          <input id="problem" name="problem" autocomplete="off" placeholder="3 - (x - 2) = 7">
+          <label for="steps">Your steps, one per line</label>
+          <textarea id="steps" name="steps" rows="4" placeholder="3 - x - 2 = 7&#10;1 - x = 7&#10;x = -6"></textarea>
+          <button type="submit">Check my steps</button>
+        </form>
+        <div id="result" aria-live="polite"></div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the Misstep tutor</h2>
+        <p>Paste a problem and your steps. The tutor checks them with Misstep's engine, shows you where it goes wrong and why, and gives you practice. It will not solve the problem for you.</p>
+        <p class="assistant-note">Your messages and the work you share go to the LLM provider you choose in the settings below. Misstep itself has no server.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Open source (MIT). Network: <a href="./misstep_tutor.network.json">misstep_tutor</a> · Discovery: <a href="./.well-known/nsdeploy.json">.well-known/nsdeploy.json</a></p>
+    </footer>
+  </body>
+</html>

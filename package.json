@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:agent": "node --test \"public/agent/tests/*.test.mjs\"",
     "eval": "vitest run src/eval"
   },
   "dependencies": {

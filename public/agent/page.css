@@ -1,0 +1,154 @@
+/* Misstep for agents: the page around the assistant, in the main app's palette. */
+:root {
+  --paper: #fbf8f3;
+  --card: #ffffff;
+  --ink: #1d2330;
+  --muted: #5b6270;
+  --line: #e6e0d4;
+  --accent: #2f4bbf;
+  --accent-soft: #e8ecfb;
+  --ok: #17663f;
+  --ok-bg: #e6f4ec;
+  --bad: #b42318;
+  --bad-bg: #fdeceb;
+  --follow: #8a5a00;
+  --follow-bg: #fff5d9;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(29 35 48 / 6%), 0 8px 24px rgb(29 35 48 / 6%);
+  --font: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  color-scheme: only light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.75rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 0.5rem;
+}
+.brand {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.tag {
+  font-size: 0.85rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+}
+.top nav { margin-left: auto; color: var(--muted); font-size: 0.95rem; }
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem 2rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+section.intro { background: transparent; border: 0; box-shadow: none; padding: 1rem 0 0; }
+
+h1, h2, h3 { font-family: var(--display); line-height: 1.2; margin: 0 0 0.75rem; }
+h1 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); max-width: 26ch; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.15rem; margin-top: 1rem; }
+.intro p, .intro ul { max-width: 70ch; }
+.intro li { margin: 0.35rem 0; }
+code {
+  font-size: 0.9em;
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 0.05rem 0.35rem;
+}
+
+#work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  max-width: 560px;
+}
+#work label { font-weight: 700; margin-top: 0.5rem; }
+#work input,
+#work textarea {
+  font: inherit;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+}
+#work textarea { resize: vertical; min-height: 6.5rem; }
+#work button {
+  justify-self: start;
+  margin-top: 0.75rem;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+}
+#work button:hover { filter: brightness(1.1); }
+
+#result:not(:empty) {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--accent);
+  background: var(--paper);
+  border-radius: 0 10px 10px 0;
+  max-width: 70ch;
+}
+#result p { margin: 0.4rem 0; }
+#result .bad { color: var(--bad); font-weight: 700; }
+#result .good { color: var(--ok); font-weight: 700; }
+#result .hint { background: var(--follow-bg); color: var(--follow); border-radius: 8px; padding: 0.4rem 0.6rem; }
+
+.assistant { margin-top: 0; }
+.assistant-note, #assistant-status { color: var(--muted); font-size: 0.95rem; }
+
+footer {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.5rem 2.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .top nav { margin-left: 0; width: 100%; }
+  section { padding: 1.1rem; }
+}

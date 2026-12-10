@@ -52,7 +52,7 @@ class SiteActions {
     });
     actions.register({
       name: "show_work",
-      description: "Put a problem and the student's steps on the Misstep page and show the check there, so the student sees the highlighted step. Only when the visitor asks to see it on the page. The visitor can edit or replace it.",
+      description: "Put a problem and the student's steps on the Misstep page and show the check there, so the student sees the highlighted step. Call it only when the visitor asks to see it on the page. The visitor can edit or replace it.",
       effect: "write",
       inputSchema: { type: "object", additionalProperties: false, required: ["problem", "steps"], properties: { problem: PROBLEM, steps: STEPS } },
       execute: (args) => App.page.showWork(args.problem, args.steps),

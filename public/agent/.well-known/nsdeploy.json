@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "misstep_tutor",
+      "front_man": "misstep_tutor",
+      "aliases": [
+        "misstep_tutor",
+        "misstep"
+      ],
+      "url": "misstep_tutor"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

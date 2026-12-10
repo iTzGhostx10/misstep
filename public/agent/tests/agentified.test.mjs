@@ -606,7 +606,10 @@ class AgentifiedSiteTest {
     // Nothing a read returned names the answer to the problems used above, for any wrong or right work.
     const text = JSON.stringify(results) + JSON.stringify(right) + JSON.stringify(state);
     assert.ok(!/"(solution|solutions|roots|answer|correctAnswer)"\s*:/.test(text), "A read returned a solution field.");
-    assert.ok(!text.includes("x = -4"), "A read returned the root of the problem.");
+    // The root of PROBLEM is x = -2 (3 - (x - 2) = 7  ->  5 - x = 7). Match it as a whole value, so a
+    // practice problem such as "8x = -48" or "x/2 = -2" does not count as the answer.
+    assert.ok(!/(?<![\w/.])x\s*=\s*-\s*2(?![\d.\/])/.test(text), "A read returned the root of the problem.");
+    assert.ok(!/"x"\s*:\s*-2\b/.test(JSON.stringify(results.slice(0, 2))), "check_work returned the root as a value.");
     assert.equal(results[0].note.includes("deliberately left out"), true);
     // Unknown ids are refused by the schema and change nothing.
     await assert.rejects(AgentifiedSiteTest.run(registry, "explain_misconception", {id: "no-such-id"}), /arguments/);

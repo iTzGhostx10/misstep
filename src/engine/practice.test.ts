@@ -19,6 +19,7 @@ const RULES: RuleId[] = [
   'sqrt-no-pm',
   'divide-by-variable',
   'extraneous',
+  'inequality-flip',
   'slip',
 ]
 
@@ -28,6 +29,10 @@ describe('practice generator', () => {
       for (let seed = 1; seed <= 40; seed++) {
         for (const p of practiceFor(rule, 3, seed)) {
           const set = solveLine(parseLine(p))
+          if (rule === 'inequality-flip') {
+            expect(set.kind, p).toBe('interval')
+            continue
+          }
           expect(set.kind, p).toBe('finite')
           if (set.kind === 'finite') expect(set.roots.length, p).toBeGreaterThan(0)
         }
@@ -43,6 +48,7 @@ describe('demo examples', () => {
     fractions: [0, 'lcd-partial'],
     square: [0, 'square-of-sum'],
     divx: [0, 'divide-by-variable'],
+    inequality: [1, 'inequality-flip'],
     correct: [null, undefined],
   }
   for (const ex of EXAMPLES) {

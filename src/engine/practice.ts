@@ -185,6 +185,21 @@ const generators: Record<RuleId, Gen[]> = {
       return `x^2 = ${a * a}`
     },
   ],
+  'inequality-flip': [
+    (r) => {
+      const s = int(r, -6, 8)
+      const k = int(r, 2, 6)
+      const b = nz(r, -9, 9)
+      const op = pick(r, ['<', '>', '<=', '>='])
+      return `${b} - ${k}x ${op} ${b - k * s}`
+    },
+    (r) => {
+      const s = int(r, -5, 7)
+      const k = int(r, 2, 5)
+      const op = pick(r, ['<', '>'])
+      return `-${k}x ${op} ${-k * s}`
+    },
+  ],
   slip: [
     (r) => {
       const s = int(r, -6, 9)
@@ -248,6 +263,12 @@ export const EXAMPLES: Example[] = [
     label: { en: 'Dividing by x', es: 'Dividir entre x' },
     problem: 'x^2 = 6x',
     steps: ['x = 6'],
+  },
+  {
+    id: 'inequality',
+    label: { en: 'Dividing an inequality by a negative', es: 'Dividir una inecuación entre un negativo' },
+    problem: '5 - 2x < 11',
+    steps: ['-2x < 6', 'x < -3'],
   },
   {
     id: 'correct',

@@ -6,6 +6,7 @@ import {
   evalNode,
   isExplicitAnswer,
   parseLine,
+  relHolds,
   solveEquation,
   solveLine,
   type Equation,
@@ -79,9 +80,32 @@ const RULE_PRIORITY: RuleId[] = [
   'combine-unlike',
 ]
 
+const ORIENTATION_SAFE = new Set<RuleId>([
+  'neg-distribution',
+  'partial-distribution',
+  'square-of-sum',
+  'fraction-add',
+  'cancel-term',
+  'lcd-partial',
+  'transpose-sign',
+  'combine-unlike',
+])
+
 function rank(r: RuleId): number {
   const i = RULE_PRIORITY.indexOf(r)
   return i === -1 ? 99 : i
+}
+
+/** Values of x to trace: the true solutions, or a clearly-inside point for an inequality. */
+function samplePoints(s: SolutionSet): number[] {
+  if (s.kind === 'finite') return s.roots.slice(0, 2)
+  if (s.kind === 'interval') {
+    if (Number.isFinite(s.lo) && Number.isFinite(s.hi)) return [(s.lo + s.hi) / 2]
+    if (Number.isFinite(s.lo)) return [Math.floor(s.lo) + 1]
+    if (Number.isFinite(s.hi)) return [Math.ceil(s.hi) - 1]
+    return [0]
+  }
+  return []
 }
 
 function rootsOf(s: SolutionSet): number[] {
@@ -128,10 +152,26 @@ export function diagnoseStep(prev: Line, student: Line, prevSet: SolutionSet, sS
   const lost = rootsOf(prevSet).filter((r) => !rootsOf(sSet).some((s) => close(r, s)))
   const gained = rootsOf(sSet).filter((r) => !rootsOf(prevSet).some((s) => close(r, s)))
 
+  // Inequalities: same boundary but the opposite direction means the sign was not flipped
+  // (dividing/multiplying by a negative) or was flipped when it should not have been.
+  if (prevSet.kind === 'interval' && sSet.kind === 'interval') {
+    const pb = Number.isFinite(prevSet.lo) ? prevSet.lo : prevSet.hi
+    const sb = Number.isFinite(sSet.lo) ? sSet.lo : sSet.hi
+    const prevUp = Number.isFinite(prevSet.lo)
+    const sUp = Number.isFinite(sSet.lo)
+    if (Number.isFinite(pb) && Number.isFinite(sb) && close(pb, sb) && prevUp !== sUp) {
+      return { rule: 'inequality-flip', relation, lost, gained, alternatives: [] }
+    }
+  }
+
   const studentEq = student.equations.length === 1 ? student.equations[0] : null
   const scored: { c: MalCandidate; score: number }[] = []
   for (const eqn of prev.equations) {
-    for (const c of malCandidates(eqn)) {
+    const rel = eqn.rel ?? '='
+    for (const raw of malCandidates(eqn)) {
+      // For inequalities keep only rules that leave each side on its own side of the relation.
+      if (rel !== '=' && !ORIENTATION_SAFE.has(raw.rule)) continue
+      const c = rel === '=' ? raw : { ...raw, equation: { ...raw.equation, rel } }
       if (studentEq && !plausible(c, studentEq)) continue
       const cs = solveEquation(c.equation)
       if (cs.kind === 'unsupported') continue
@@ -260,7 +300,7 @@ export function checkWork(problemText: string, lineTexts: string[]): Report {
   const finalCorrect = finished && lastSet !== null && compareSets(problemSet, lastSet) === 'equal'
 
   // Truth tracer: evaluate every line at each true solution of the problem.
-  const trueRoots = rootsOf(problemSet).slice(0, 2)
+  const trueRoots = samplePoints(problemSet)
   const trace: TraceRow[] = []
   const allLines = [{ text: p.line.text, line: p.line }, ...texts.map((t) => ({ text: t, line: safeParse(t).line }))]
   allLines.forEach((entry, i) => {
@@ -272,7 +312,7 @@ export function checkWork(problemText: string, lineTexts: string[]): Report {
       for (const e of eqn) {
         const lhs = evalSide(e.lhs, x)
         const rhs = evalSide(e.rhs, x)
-        const holds = Number.isFinite(lhs) && Number.isFinite(rhs) && close(lhs, rhs)
+        const holds = relHolds(lhs, rhs, e.rel)
         if (holds || Number.isNaN(best.lhs)) best = { x, lhs, rhs, holds }
         if (holds) break
       }

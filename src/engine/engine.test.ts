@@ -108,3 +108,37 @@ describe('misconception diagnosis', () => {
     expect(r.lines[1].status).toBe('parse-error')
   })
 })
+
+describe('inequalities', () => {
+  it('solves linear inequalities as intervals', () => {
+    expect(solveLine(parseLine('2x + 1 < 7'))).toEqual({ kind: 'interval', lo: -Infinity, hi: 3, loIncl: false, hiIncl: false })
+    expect(solveLine(parseLine('-2x ≤ 6'))).toEqual({ kind: 'interval', lo: -3, hi: Infinity, loIncl: true, hiIncl: false })
+    expect(solveLine(parseLine('5 >= x'))).toEqual({ kind: 'interval', lo: -Infinity, hi: 5, loIncl: false, hiIncl: true })
+  })
+  it('accepts a correct solution', () => {
+    const r = checkWork('5 - 2x < 11', ['-2x < 6', 'x > -3'])
+    expect(r.firstError).toBeNull()
+    expect(r.finalCorrect).toBe(true)
+  })
+  it('catches the missing flip when dividing by a negative', () => {
+    const { rule, index } = firstErrorRule('5 - 2x < 11', ['-2x < 6', 'x < -3'])
+    expect(index).toBe(1)
+    expect(rule).toBe('inequality-flip')
+  })
+  it('catches a flip that should not happen', () => {
+    const { rule } = firstErrorRule('2x + 4 > 10', ['2x > 6', 'x < 3'])
+    expect(rule).toBe('inequality-flip')
+  })
+  it('reuses equation misconceptions inside inequalities', () => {
+    expect(firstErrorRule('3 - (x - 2) < 7', ['3 - x - 2 < 7']).rule).toBe('neg-distribution')
+    expect(firstErrorRule('2x + 5 >= 11', ['2x >= 11 + 5']).rule).toBe('transpose-sign')
+  })
+  it('traces a point inside the solution set', () => {
+    const r = checkWork('5 - 2x < 11', ['-2x < 6', 'x < -3'])
+    expect(r.trace[0].values[0].holds).toBe(true)
+    expect(r.trace[2].values[0].holds).toBe(false)
+  })
+  it('reports quadratic inequalities as unsupported instead of guessing', () => {
+    expect(solveLine(parseLine('x^2 < 4')).kind).toBe('unsupported')
+  })
+})

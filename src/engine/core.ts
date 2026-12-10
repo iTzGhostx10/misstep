@@ -3,11 +3,37 @@ import { parse, rationalize, type MathNode } from 'mathjs'
 /** Numerical tolerance used when comparing roots and evaluations. */
 export const EPS = 1e-7
 
+export type Relation = '=' | '<' | '>' | '<=' | '>='
+
 export interface Equation {
   lhs: MathNode
   rhs: MathNode
   /** Normalised source text. */
   text: string
+  /** Relation between the sides; equations use '='. */
+  rel?: Relation
+}
+
+/** Mirror a relation when the sides are swapped (a < b  <=>  b > a). */
+export function mirror(rel: Relation): Relation {
+  return rel === '<' ? '>' : rel === '>' ? '<' : rel === '<=' ? '>=' : rel === '>=' ? '<=' : '='
+}
+
+export function relHolds(lhs: number, rhs: number, rel: Relation = '='): boolean {
+  if (!Number.isFinite(lhs) || !Number.isFinite(rhs)) return false
+  const eq = close(lhs, rhs)
+  switch (rel) {
+    case '=':
+      return eq
+    case '<':
+      return lhs < rhs && !eq
+    case '>':
+      return lhs > rhs && !eq
+    case '<=':
+      return lhs < rhs || eq
+    case '>=':
+      return lhs > rhs || eq
+  }
 }
 
 /** A line can be a disjunction such as "x = 2 or x = -3". */
@@ -19,6 +45,8 @@ export interface Line {
 export type SolutionSet =
   | { kind: 'finite'; roots: number[] }
   | { kind: 'all'; excluded: number[] }
+  /** A ray or the whole line for linear inequalities: lo < x < hi, with optional inclusive ends. */
+  | { kind: 'interval'; lo: number; hi: number; loIncl: boolean; hiIncl: boolean }
   | { kind: 'unsupported'; reason: string }
 
 export class InputError extends Error {}
@@ -30,6 +58,7 @@ export function normalizeInput(raw: string): string {
   s = s.replace(/[×·∙⋅]/g, '*')
   s = s.replace(/÷/g, '/')
   s = s.replace(/²/g, '^2').replace(/³/g, '^3')
+  s = s.replace(/≤|=</g, '<=').replace(/≥|=>/g, '>=')
   s = s.replace(/(\d),(\d)/g, '$1.$2')
   s = s.replace(/\s+/g, ' ')
   s = s.replace(/[.;]\s*$/, '')
@@ -59,9 +88,11 @@ function parseSide(src: string): MathNode {
 
 export function parseEquation(raw: string): Equation {
   const text = normalizeInput(raw)
-  const parts = text.split('=')
-  if (parts.length !== 2) throw new InputError(parts.length < 2 ? 'no-equals' : 'many-equals')
-  return { lhs: parseSide(parts[0]), rhs: parseSide(parts[1]), text }
+  const rels = text.match(/<=|>=|<|>|=/g) ?? []
+  if (rels.length !== 1) throw new InputError(rels.length === 0 ? 'no-equals' : 'many-equals')
+  const rel = rels[0] as Relation
+  const at = text.indexOf(rel)
+  return { lhs: parseSide(text.slice(0, at)), rhs: parseSide(text.slice(at + rel.length)), text, rel }
 }
 
 /** Parse a line that may contain several alternatives: "x = 2 or x = 3", "x = ±3", "x=1, x=2". */
@@ -203,15 +234,39 @@ export function solveEquation(eq: Equation): SolutionSet {
   } catch (e) {
     return { kind: 'unsupported', reason: e instanceof Error ? e.message : 'unsupported' }
   }
+  const rel = eq.rel ?? '='
+  if (rel !== '=') return solveInequality(poly, rel)
   if (poly.coeffs.length === 0) return { kind: 'all', excluded: dedupe(poly.excluded) }
   const roots = realRoots(poly.coeffs).filter((r) => !poly.excluded.some((e) => close(e, r)))
   return { kind: 'finite', roots: dedupe(roots) }
+}
+
+const NONE: SolutionSet = { kind: 'finite', roots: [] }
+const EVERY: SolutionSet = { kind: 'all', excluded: [] }
+
+/** Linear inequalities f(x) REL 0 (f = lhs - rhs). Higher degrees are reported as unsupported. */
+function solveInequality(poly: Poly, rel: Relation): SolutionSet {
+  if (poly.excluded.length) return { kind: 'unsupported', reason: 'inequality-fraction' }
+  const c = poly.coeffs
+  if (c.length > 2) return { kind: 'unsupported', reason: 'inequality-degree' }
+  if (c.length <= 1) return relHolds(c[0] ?? 0, 0, rel) ? EVERY : NONE
+  const [c0, k] = c
+  const bound = -c0 / k
+  // k·x + c0 REL 0  →  x REL' bound, flipping the relation when k < 0.
+  const r = k > 0 ? rel : mirror(rel)
+  const incl = r === '<=' || r === '>='
+  return r === '<' || r === '<='
+    ? { kind: 'interval', lo: -Infinity, hi: bound, loIncl: false, hiIncl: incl }
+    : { kind: 'interval', lo: bound, hi: Infinity, loIncl: incl, hiIncl: false }
 }
 
 export function solveLine(line: Line): SolutionSet {
   const sets = line.equations.map(solveEquation)
   const bad = sets.find((s) => s.kind === 'unsupported')
   if (bad) return bad
+  if (sets.some((s) => s.kind === 'interval')) {
+    return sets.length === 1 ? sets[0] : { kind: 'unsupported', reason: 'inequality-disjunction' }
+  }
   const all = sets.find((s) => s.kind === 'all')
   if (all) return all
   const roots = sets.flatMap((s) => (s.kind === 'finite' ? s.roots : []))
@@ -223,6 +278,13 @@ export type SetRelation = 'equal' | 'lost' | 'gained' | 'different'
 /** How does `b` relate to `a`? ('lost' = b is a strict subset of a). */
 export function compareSets(a: SolutionSet, b: SolutionSet): SetRelation {
   if (a.kind === 'unsupported' || b.kind === 'unsupported') return 'different'
+  if (a.kind === 'interval' || b.kind === 'interval') {
+    if (a.kind !== 'interval' || b.kind !== 'interval') return 'different'
+    const sameEnd = (p: number, q: number, pi: boolean, qi: boolean) =>
+      (!Number.isFinite(p) && !Number.isFinite(q) && Math.sign(p) === Math.sign(q)) ||
+      (Number.isFinite(p) && Number.isFinite(q) && close(p, q) && pi === qi)
+    return sameEnd(a.lo, b.lo, a.loIncl, b.loIncl) && sameEnd(a.hi, b.hi, a.hiIncl, b.hiIncl) ? 'equal' : 'different'
+  }
   if (a.kind === 'all' && b.kind === 'all') {
     const same =
       a.excluded.length === b.excluded.length && a.excluded.every((x) => b.excluded.some((y) => close(x, y)))

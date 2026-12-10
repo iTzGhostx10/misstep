@@ -9,7 +9,7 @@ Most maths checkers look only at the final answer: *right* or *wrong*. But when 
 You type an equation and your steps, one per line, the way you would on paper. Misstep then does four things:
 
 1. **Locates the first step that changes the solution.** Every correct algebraic step keeps the same solution set, so Misstep solves each line and finds the first one where the set changes.
-2. **Names the misconception.** It compares the faulty step against a library of 15 well-documented algebra misconceptions ("mal-rules"), such as distributing a minus sign to the first term only, moving a term across without changing its sign, or squaring a sum term by term.
+2. **Names the misconception.** It compares the faulty step against a library of 16 well-documented algebra misconceptions ("mal-rules"), such as distributing a minus sign to the first term only, moving a term across without changing its sign, or squaring a sum term by term.
 3. **Explains it with the student's own numbers.** It gives a concrete counterexample ("try x = 2: −(2x − 5) = 1, but your version gives −2x − 5 = −9"), the rule, and a Socratic question. It does not just hand over the answer.
 4. **Generates targeted practice** for that specific misconception and keeps a private log of the student's recurring patterns, which can be exported as CSV for a teacher.
 5. **Gives teachers a class view.** The teacher loads the CSV logs that students export, and Misstep ranks the misconceptions by how many students show them. For the top three it suggests a mini-lesson and warm-up problems for the next class. Everything stays in the teacher's browser.
@@ -52,7 +52,11 @@ problem + steps ──► parse (mathjs) ──► solution set of each line
 - `src/engine/practice.ts`: generators for targeted practice problems with integer answers.
 - `src/eval/`: the reproducible evaluation (see below).
 
-Supported: linear and polynomial equations in `x` (exact up to degree 2, numeric up to degree 6), fractions with numeric or variable denominators (values that make a denominator zero are excluded), and disjunctive answers (`x = 2 or x = 3`, `x = ±3`).
+Supported:
+- Linear and polynomial equations in `x`: exact up to degree 2, numeric up to degree 6.
+- Fractions with numeric or variable denominators. Values that make a denominator zero are excluded.
+- Disjunctive answers such as `x = 2 or x = 3` and `x = ±3`.
+- **Linear inequalities** (`<`, `>`, `≤`, `≥`), solved as intervals. They have their own misconception for the sign flip: forgetting to reverse the inequality when multiplying or dividing by a negative, or reversing it when not needed. The equation misconceptions (distribution, moving terms and so on) are also detected inside inequalities. Quadratic inequalities are reported as unsupported rather than guessed.
 
 ## Responsible AI
 

@@ -16,6 +16,7 @@ export type RuleId =
   | 'sqrt-no-pm'
   | 'divide-by-variable'
   | 'extraneous'
+  | 'inequality-flip'
   | 'slip'
 
 export interface MalCandidate {

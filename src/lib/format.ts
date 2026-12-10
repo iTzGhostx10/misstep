@@ -1,5 +1,5 @@
 import { parse } from 'mathjs'
-import type { SolutionSet } from '../engine/core'
+import type { Relation, SolutionSet } from '../engine/core'
 import { parseLine } from '../engine/core'
 import type { MathNode } from 'mathjs'
 
@@ -35,12 +35,16 @@ export function nodeTex(n: MathNode): string {
     .replace(/(\d)\\,(?=[a-z])/g, '$1')
 }
 
+export function relTex(rel: Relation = '='): string {
+  return rel === '<=' ? '\\le' : rel === '>=' ? '\\ge' : rel
+}
+
 /** TeX for a typed line (equation or disjunction). Falls back to escaped text. */
 export function lineTex(text: string, orWord: string): string | null {
   try {
     const line = parseLine(text)
     return line.equations
-      .map((e) => `${nodeTex(e.lhs)} = ${nodeTex(e.rhs)}`)
+      .map((e) => `${nodeTex(e.lhs)} ${relTex(e.rel)} ${nodeTex(e.rhs)}`)
       .join(`\\quad\\text{${orWord}}\\quad `)
   } catch {
     return null
@@ -58,6 +62,12 @@ export function exprTex(src: string): string {
 export function setTex(s: SolutionSet, words: { noSolution: string; allReals: string; or: string }): string {
   if (s.kind === 'unsupported') return '?'
   if (s.kind === 'all') return `\\text{${words.allReals}}`
+  if (s.kind === 'interval') {
+    if (!Number.isFinite(s.lo) && !Number.isFinite(s.hi)) return `\\text{${words.allReals}}`
+    if (!Number.isFinite(s.lo)) return `x ${s.hiIncl ? '\\le' : '<'} ${numTex(s.hi)}`
+    if (!Number.isFinite(s.hi)) return `x ${s.loIncl ? '\\ge' : '>'} ${numTex(s.lo)}`
+    return `${numTex(s.lo)} ${s.loIncl ? '\\le' : '<'} x ${s.hiIncl ? '\\le' : '<'} ${numTex(s.hi)}`
+  }
   if (s.roots.length === 0) return `\\text{${words.noSolution}}`
   return s.roots.map((r) => `x = ${numTex(r)}`).join(`\\;\\text{ ${words.or} }\\;`)
 }
@@ -66,9 +76,13 @@ export function setTex(s: SolutionSet, words: { noSolution: string; allReals: st
 export function speakable(text: string, lang: 'en' | 'es'): string {
   const w =
     lang === 'es'
-      ? { minus: ' menos ', plus: ' más ', times: ' por ', over: ' entre ', eq: ' igual a ', sq: ' al cuadrado', open: ' abre paréntesis ', close: ' cierra paréntesis ' }
-      : { minus: ' minus ', plus: ' plus ', times: ' times ', over: ' over ', eq: ' equals ', sq: ' squared', open: ' open bracket ', close: ' close bracket ' }
+      ? { minus: ' menos ', plus: ' más ', times: ' por ', over: ' entre ', eq: ' igual a ', sq: ' al cuadrado', open: ' abre paréntesis ', close: ' cierra paréntesis ', le: ' menor o igual que ', ge: ' mayor o igual que ', lt: ' menor que ', gt: ' mayor que ' }
+      : { minus: ' minus ', plus: ' plus ', times: ' times ', over: ' over ', eq: ' equals ', sq: ' squared', open: ' open bracket ', close: ' close bracket ', le: ' is at most ', ge: ' is at least ', lt: ' is less than ', gt: ' is greater than ' }
   return text
+    .replace(/<=/g, w.le)
+    .replace(/>=/g, w.ge)
+    .replace(/</g, w.lt)
+    .replace(/>/g, w.gt)
     .replace(/\^2/g, w.sq)
     .replace(/\(/g, w.open)
     .replace(/\)/g, w.close)

@@ -215,6 +215,29 @@ export const HAND_WRITTEN: Case[] = [
   expectedRule: rule as RuleId,
 }))
 
+/** Hand-written inequality mistakes, reported separately so the equation figures stay comparable. */
+export const HAND_WRITTEN_INEQUALITIES: Case[] = [
+  ['5 - 2x < 11', ['-2x < 6', 'x < -3'], 1, 'inequality-flip'],
+  ['-3x >= 12', ['x >= -4'], 0, 'inequality-flip'],
+  ['4 - x > 1', ['-x > -3', 'x > 3'], 1, 'inequality-flip'],
+  ['-x/2 <= 5', ['x <= -10'], 0, 'inequality-flip'],
+  ['2x + 4 > 10', ['2x > 6', 'x < 3'], 1, 'inequality-flip'],
+  ['7 - (x + 2) < 1', ['7 - x + 2 < 1', '9 - x < 1', 'x > 8'], 0, 'neg-distribution'],
+  ['3(x - 1) >= 9', ['3x - 1 >= 9', 'x >= 10/3'], 0, 'partial-distribution'],
+  ['2x + 5 < 13', ['2x < 13 + 5', 'x < 9'], 0, 'transpose-sign'],
+  ['x/3 + 1 > 2', ['x + 1 > 6', 'x > 5'], 0, 'lcd-partial'],
+  ['6 - 3x <= 0', ['-3x <= -6', 'x >= 2'], null, null],
+  ['2(x + 1) > x + 5', ['2x + 2 > x + 5', 'x > 3'], null, null],
+  ['10 - 4x < 2', ['-4x < -8', 'x > 2'], null, null],
+].map(([problem, steps, line, rule]) => ({
+  source: (line === null ? 'correct' : 'hand-written') as Case['source'],
+  variant: line === null ? 'inequality-correct' : 'inequality',
+  problem: problem as string,
+  steps: steps as string[],
+  expectedLine: line as number | null,
+  expectedRule: rule as RuleId | null,
+}))
+
 export function runCase(c: Case): CaseResult {
   const r = checkWork(c.problem, c.steps)
   const gotLine = r.firstError
@@ -253,8 +276,11 @@ export function summarize(results: CaseResult[], key: (c: CaseResult) => string)
 export function runEvaluation() {
   const cases = [...generatedCases(), ...slipCases(), ...HAND_WRITTEN, ...correctCases()]
   const results = cases.map(runCase)
+  const inequalities = HAND_WRITTEN_INEQUALITIES.map(runCase)
   return {
     results,
+    inequalities: summarize(inequalities, (r) => r.variant),
+    inequalityMisses: inequalities.filter((r) => !r.attributed && !(r.expectedRule === null && r.located)),
     bySource: summarize(results, (r) => r.source),
     byVariant: summarize(results, (r) => r.variant),
     byRule: summarize(

@@ -20,7 +20,7 @@ function table(rows: Summary[], label: string, withAttribution = true): string {
 
 describe('evaluation', () => {
   it('runs the benchmark and writes the report', () => {
-    const { results, bySource, byVariant, byRule } = runEvaluation()
+    const { results, bySource, byVariant, byRule, inequalities, inequalityMisses } = runEvaluation()
     const errors = bySource.filter((s) => s.group !== 'correct')
     const correct = bySource.filter((s) => s.group === 'correct')
     const misses = results.filter((r) => r.expectedRule && !r.attributed)
@@ -40,6 +40,14 @@ describe('evaluation', () => {
       '',
       '## Correct solutions (false alarms)',
       table(correct, 'Source', false),
+      '',
+      '## Inequalities (added later, reported separately)',
+      'Hand-written linear inequalities, including the sign-flip misconception (multiplying or dividing by a negative) and equation misconceptions reused inside inequalities.',
+      '',
+      table(inequalities.filter((v) => v.group === 'inequality'), 'Set'),
+      '',
+      table(inequalities.filter((v) => v.group === 'inequality-correct'), 'Set', false),
+      inequalityMisses.length === 0 ? '' : `Misses: ${inequalityMisses.map((m) => `\`${m.problem}\``).join(', ')}`,
       '',
       '## Cases not attributed to the expected misconception',
       misses.length === 0
